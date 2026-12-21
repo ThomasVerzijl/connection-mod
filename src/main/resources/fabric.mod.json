@@ -1,0 +1,27 @@
+{
+	"schemaVersion": 1,
+	"id": "connectedbuilding",
+	"version": "${version}",
+	"name": "Connected Building",
+	"description": "Restricts block placement to networks connected to a permanent world anchor.",
+	"authors": [
+		"Thomas"
+	],
+	"license": "CC0-1.0",
+	"icon": "assets/connectedbuilding/icon.png",
+	"environment": "*",
+	"entrypoints": {
+		"main": [
+			"com.thomas.connectedbuilding.ConnectedBuildingMod"
+		]
+	},
+	"mixins": [
+		"connectedbuilding.mixins.json"
+	],
+	"depends": {
+		"fabricloader": ">=0.20.1",
+		"minecraft": "~26.4.1",
+		"java": ">=25",
+		"fabric-api": "*"
+	}
+}
