@@ -4,13 +4,29 @@ Connected Building is an experimental server-authoritative Fabric mod for Minecr
 
 ## Download and install
 
-- Download the latest mod JAR from the project's GitHub **Releases** page.
-- Install Fabric Loader for Minecraft 26.4.1 and add Fabric API.
-- Put the Connected Building JAR in the `mods` folder.
-- The host and every player joining must install the mod.
-- Start the game with the Fabric profile. The anchor is created at the Overworld spawn when a world is first opened with the mod.
+### Get the mod
 
-If there is no GitHub Release yet, download the JAR from the `connectedbuilding-mod` artifact attached to a successful run of the **Build mod** workflow.
+1. Download the latest `connectedbuilding-<version>.jar` from [GitHub Releases](https://github.com/ThomasVerzijl/connection-mod/releases/latest). Download the `.jar` file, not the source-code ZIP.
+2. If there is no release yet, open the [Build mod workflow](https://github.com/ThomasVerzijl/connection-mod/actions/workflows/build.yml), select a successful run, and download its `connectedbuilding-mod` artifact. Workflow artifacts are available for 30 days.
+
+### Install it
+
+1. Use a Minecraft **Fabric** profile for Minecraft **26.4.1**, with **Fabric Loader 0.20.1 or later** and **Fabric API** installed. Java 25 or later is required.
+2. Open the game instance's folder and put the downloaded JAR in its `mods` folder. If there is no `mods` folder, create one.
+   - **Modrinth App:** open the instance's options and choose **Open folder**.
+   - **CurseForge App:** open the profile's menu and choose **Open Folder**.
+   - Other launchers: open the game directory for the Fabric instance you will play.
+3. Start the game using that Fabric instance.
+
+This mod is for Fabric; it is not a Forge or NeoForge mod. The server/host and every player joining that world must have Connected Building installed. Install Fabric API on each as well. The anchor is created at the Overworld spawn when a world is first opened with the mod.
+
+## FAQ
+
+### What happens if I use another mod that adds blocks?
+
+Normally, its blocks can be placed like other blocks. In the Overworld, each placement must be next to the anchor or a block Connected Building has recorded as part of the connected structure. A successfully placed modded block is recorded too, so it can extend the structure.
+
+The other block mod must also be installed wherever required by that mod (including the server and players). Unusual multi-blocks or blocks placed through non-standard mechanics may not be tracked correctly; this mod is experimental, so back up your world and test mod combinations before relying on them.
 
 ## Development
 
