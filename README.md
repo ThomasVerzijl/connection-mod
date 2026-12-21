@@ -7,7 +7,9 @@ Connected Building is an experimental server-authoritative Fabric mod for Minecr
 ### Get the mod
 
 1. Download the latest `connectedbuilding-<version>.jar` from [GitHub Releases](https://github.com/ThomasVerzijl/connection-mod/releases/latest). Download the `.jar` file, not the source-code ZIP.
-2. If there is no release yet, open the [Build mod workflow](https://github.com/ThomasVerzijl/connection-mod/actions/workflows/build.yml), select a successful run, and download its `connectedbuilding-mod` artifact. Workflow artifacts are available for 30 days.
+2. If the release page has no JAR, open the [Build mod workflow](https://github.com/ThomasVerzijl/connection-mod/actions/workflows/build.yml), select a successful run, and download its `connectedbuilding-mod` artifact. Workflow artifacts are available for 30 days.
+
+The JAR is attached to a GitHub Release only when the build succeeds for a version tag named `v<version>` (for example, `v1.0.0`). A release containing only source-code archives does not include a built mod.
 
 ### Install it
 
