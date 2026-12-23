@@ -66,6 +66,22 @@ class ConnectivityManagerTest {
 	}
 
 	@Test
+	void connectedBlocksCanGrowFromMultipleAnchors() {
+		BlockPos firstAnchor = new BlockPos(0, 64, 0);
+		BlockPos secondAnchor = new BlockPos(10, 64, 0);
+		BlockPos firstBlock = new BlockPos(1, 64, 0);
+		BlockPos secondBlock = new BlockPos(9, 64, 0);
+		ConnectivityManager manager = new ConnectivityManager();
+
+		manager.recalculate(Set.of(firstAnchor, secondAnchor), Set.of(firstBlock, secondBlock));
+
+		assertTrue(manager.isConnected(firstBlock));
+		assertTrue(manager.isConnected(secondBlock));
+		assertTrue(manager.canPlaceNextTo(new BlockPos(2, 64, 0), Set.of(firstAnchor, secondAnchor)));
+		assertFalse(manager.canPlaceNextTo(firstAnchor, Set.of(firstAnchor, secondAnchor)));
+	}
+
+	@Test
 	void diagonalBlockDoesNotCount() {
 		BlockPos anchor = new BlockPos(0, 64, 0);
 		BlockPos diagonal = new BlockPos(1, 65, 1);

@@ -13,10 +13,14 @@ public final class ConnectivityManager {
 	private final Set<BlockPos> connectedPositions = new HashSet<>();
 
 	public Set<BlockPos> recalculate(BlockPos anchor, Set<BlockPos> playerPlacedPositions) {
+		return recalculate(Set.of(anchor), playerPlacedPositions);
+	}
+
+	public Set<BlockPos> recalculate(Set<BlockPos> anchors, Set<BlockPos> playerPlacedPositions) {
 		connectedPositions.clear();
 
 		Queue<BlockPos> pending = new ArrayDeque<>();
-		pending.add(anchor);
+		pending.addAll(anchors);
 
 		while (!pending.isEmpty()) {
 			BlockPos current = pending.remove();
@@ -37,13 +41,17 @@ public final class ConnectivityManager {
 	}
 
 	public boolean canPlaceNextTo(BlockPos placementPos, BlockPos anchor) {
-		if (placementPos.equals(anchor)) {
+		return canPlaceNextTo(placementPos, Set.of(anchor));
+	}
+
+	public boolean canPlaceNextTo(BlockPos placementPos, Set<BlockPos> anchors) {
+		if (anchors.contains(placementPos)) {
 			return false;
 		}
 
 		for (Direction direction : Direction.values()) {
 			BlockPos neighbor = placementPos.relative(direction);
-			if (neighbor.equals(anchor) || connectedPositions.contains(neighbor)) {
+			if (anchors.contains(neighbor) || connectedPositions.contains(neighbor)) {
 				return true;
 			}
 		}

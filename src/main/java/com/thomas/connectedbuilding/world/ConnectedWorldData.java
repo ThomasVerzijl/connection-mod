@@ -13,11 +13,13 @@ import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 
-public final class ConnectedWorldData extends SavedData {
+public final class ConnectedWorldData extends SavedData implements PlayerPlacedData {
 	static final Codec<ConnectedWorldData> CODEC = RecordCodecBuilder.create(instance -> instance.group(
 			BlockPos.CODEC.optionalFieldOf("anchor").forGetter(data -> Optional.ofNullable(data.anchor)),
 			BlockPos.CODEC.listOf().optionalFieldOf("playerPlaced", List.of()).forGetter(data -> data.playerPlaced.stream().toList()),
-			BlockPos.CODEC.listOf().optionalFieldOf("playerPlacedFluidSources", List.of()).forGetter(data -> data.playerPlacedFluidSources.stream().toList())
+			BlockPos.CODEC.listOf().optionalFieldOf("playerPlacedFluidSources", List.of()).forGetter(data -> data.playerPlacedFluidSources.stream().toList()),
+			EndPortalLink.CODEC.listOf().optionalFieldOf("endPortalLinks", List.of())
+					.forGetter(data -> data.endPortalLinks.stream().toList())
 	).apply(instance, ConnectedWorldData::new));
 
 	private static final SavedDataType<ConnectedWorldData> TYPE = new SavedDataType<>(
@@ -30,11 +32,17 @@ public final class ConnectedWorldData extends SavedData {
 	private BlockPos anchor;
 	private final Set<BlockPos> playerPlaced = new HashSet<>();
 	private final Set<BlockPos> playerPlacedFluidSources = new HashSet<>();
+	private final Set<EndPortalLink> endPortalLinks = new HashSet<>();
 
 	ConnectedWorldData() {
 	}
 
-	private ConnectedWorldData(Optional<BlockPos> anchor, List<BlockPos> playerPlaced, List<BlockPos> playerPlacedFluidSources) {
+	private ConnectedWorldData(
+			Optional<BlockPos> anchor,
+			List<BlockPos> playerPlaced,
+			List<BlockPos> playerPlacedFluidSources,
+			List<EndPortalLink> endPortalLinks
+	) {
 		this.anchor = anchor.map(BlockPos::immutable).orElse(null);
 		playerPlaced.forEach(pos -> this.playerPlaced.add(pos.immutable()));
 		playerPlacedFluidSources.forEach(pos -> {
@@ -42,6 +50,7 @@ public final class ConnectedWorldData extends SavedData {
 			this.playerPlaced.add(immutablePos);
 			this.playerPlacedFluidSources.add(immutablePos);
 		});
+		this.endPortalLinks.addAll(endPortalLinks);
 	}
 
 	public static ConnectedWorldData get(MinecraftServer server) {
@@ -57,14 +66,17 @@ public final class ConnectedWorldData extends SavedData {
 		setDirty();
 	}
 
+	@Override
 	public Set<BlockPos> getPlayerPlaced() {
 		return Set.copyOf(playerPlaced);
 	}
 
+	@Override
 	public Set<BlockPos> getPlayerPlacedFluidSources() {
 		return Set.copyOf(playerPlacedFluidSources);
 	}
 
+	@Override
 	public void addPlayerPlaced(BlockPos pos) {
 		BlockPos immutablePos = pos.immutable();
 		boolean changed = playerPlaced.add(immutablePos);
@@ -74,6 +86,7 @@ public final class ConnectedWorldData extends SavedData {
 		}
 	}
 
+	@Override
 	public void addPlayerPlacedFluidSource(BlockPos pos) {
 		BlockPos immutablePos = pos.immutable();
 		boolean changed = playerPlaced.add(immutablePos);
@@ -83,6 +96,7 @@ public final class ConnectedWorldData extends SavedData {
 		}
 	}
 
+	@Override
 	public void removePlayerPlaced(BlockPos pos) {
 		boolean changed = playerPlaced.remove(pos);
 		changed |= playerPlacedFluidSources.remove(pos);
@@ -91,6 +105,7 @@ public final class ConnectedWorldData extends SavedData {
 		}
 	}
 
+	@Override
 	public void replacePlayerPlaced(Set<BlockPos> positions) {
 		HashSet<BlockPos> immutablePositions = new HashSet<>();
 		positions.forEach(pos -> immutablePositions.add(pos.immutable()));
@@ -100,6 +115,18 @@ public final class ConnectedWorldData extends SavedData {
 			setDirty();
 		}
 		if (playerPlacedFluidSources.retainAll(immutablePositions)) {
+			setDirty();
+		}
+	}
+
+	public Set<EndPortalLink> getEndPortalLinks() {
+		return Set.copyOf(endPortalLinks);
+	}
+
+	public void setEndPortalLinks(Set<EndPortalLink> links) {
+		if (!endPortalLinks.equals(links)) {
+			endPortalLinks.clear();
+			endPortalLinks.addAll(links);
 			setDirty();
 		}
 	}

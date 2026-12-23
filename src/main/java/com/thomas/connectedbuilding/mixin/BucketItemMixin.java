@@ -22,16 +22,16 @@ public abstract class BucketItemMixin {
 			BlockHitResult hitResult,
 			CallbackInfoReturnable<Boolean> callback
 	) {
-		if (!(level instanceof ServerLevel serverLevel) || serverLevel.dimension() != Level.OVERWORLD) {
+		if (!(level instanceof ServerLevel serverLevel) || !BuildingSystem.isManagedDimension(serverLevel)) {
 			return;
 		}
 
 		BuildingSystem system = BuildingSystem.get(serverLevel.getServer());
-		if (system.isAnchor(pos) || !system.canPlace(pos)) {
+		if (system.isAnchor(serverLevel, pos) || !system.canPlace(serverLevel, pos)) {
 			callback.setReturnValue(false);
 			return;
 		}
 
-		system.notePendingFluidPlacement(pos);
+		system.notePendingFluidPlacement(serverLevel, pos);
 	}
 }

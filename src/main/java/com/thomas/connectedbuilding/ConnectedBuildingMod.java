@@ -2,10 +2,15 @@ package com.thomas.connectedbuilding;
 
 import com.thomas.connectedbuilding.world.AnchorManager;
 import com.thomas.connectedbuilding.world.BuildingSystem;
+import com.thomas.connectedbuilding.network.ConnectedPositionsPayload;
+import com.thomas.connectedbuilding.network.ConnectedPositionSync;
 import net.fabricmc.api.ModInitializer;
+import net.fabricmc.fabric.api.entity.event.v1.ServerEntityLevelChangeEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
+import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.minecraft.world.level.Level;
 import net.minecraft.server.level.ServerLevel;
 
@@ -26,6 +31,23 @@ public class ConnectedBuildingMod implements ModInitializer {
 	@Override
 	public void onInitialize() {
 		LOGGER.info("Connected Building mod initialized");
+		PayloadTypeRegistry.clientboundPlay().register(
+				ConnectedPositionsPayload.TYPE,
+				ConnectedPositionsPayload.STREAM_CODEC
+		);
+
+		ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> {
+			ServerLevel level = handler.player.level();
+			ConnectedPositionSync.sendToPlayer(
+					handler.player,
+					level.dimension().identifier(),
+					BuildingSystem.get(server).connectedPositions(level)
+			);
+		});
+
+		ServerEntityLevelChangeEvents.AFTER_PLAYER_CHANGE_LEVEL.register((player, origin, destination) ->
+				BuildingSystem.get(destination.getServer()).onPlayerChangedLevel(player, destination)
+		);
 
 		ServerLifecycleEvents.SERVER_STARTED.register(server -> {
 			AnchorManager.ensureAnchor(server);
@@ -34,26 +56,38 @@ public class ConnectedBuildingMod implements ModInitializer {
 
 		ServerTickEvents.END_LEVEL_TICK.register(level -> {
 			AnchorManager.validateAnchor(level);
+			if (BuildingSystem.isManagedDimension(level)) {
+				BuildingSystem.get(level.getServer()).processPendingPlacements(level);
+			}
 			if (level.dimension() == Level.OVERWORLD) {
 				BuildingSystem system = BuildingSystem.get(level.getServer());
-				system.processPendingPlacements();
 				serverTickCount++;
 				if (serverTickCount % 20 == 0) {
-					system.validateLoadedRegistry();
+					ServerLevel nether = level.getServer().getLevel(Level.NETHER);
+					ServerLevel end = level.getServer().getLevel(Level.END);
+					system.validateLoadedRegistry(level);
+					if (nether != null) {
+						system.validateLoadedRegistry(nether);
+					}
+					if (end != null) {
+						system.validateLoadedRegistry(end);
+					}
+					system.refreshPortalConnections();
 				}
 			}
 		});
 
 		PlayerBlockBreakEvents.BEFORE.register((level, player, pos, state, blockEntity) -> {
-			if (level instanceof ServerLevel serverLevel && serverLevel.dimension() == Level.OVERWORLD) {
-				return !BuildingSystem.get(serverLevel.getServer()).isAnchor(pos);
+			if (level instanceof ServerLevel serverLevel && BuildingSystem.isManagedDimension(serverLevel)) {
+				return serverLevel.dimension() != Level.OVERWORLD
+						|| !BuildingSystem.get(serverLevel.getServer()).isAnchor(serverLevel, pos);
 			}
 			return true;
 		});
 
 		PlayerBlockBreakEvents.AFTER.register((level, player, pos, state, blockEntity) -> {
-			if (level instanceof ServerLevel serverLevel && serverLevel.dimension() == Level.OVERWORLD) {
-				BuildingSystem.get(serverLevel.getServer()).removePlayerPlaced(pos);
+			if (level instanceof ServerLevel serverLevel && BuildingSystem.isManagedDimension(serverLevel)) {
+				BuildingSystem.get(serverLevel.getServer()).removePlayerPlaced(serverLevel, pos);
 			}
 		});
 	}
